@@ -29,6 +29,7 @@
     .card { width:min(88vw,390px); text-align:center; color:#fff; border:1px solid #ffffff26; border-radius:24px; padding:24px 18px; background:#101a2ecc; box-shadow:0 18px 60px #0009; backdrop-filter:blur(12px); }
     .skins { display:flex; justify-content:center; gap:12px; margin:18px 0; }
     .skin { width:126px; height:92px; border:2px solid transparent; border-radius:16px; object-fit:contain; background:#ffffff12; cursor:pointer; }
+    .skin.missing { display:none; }
     .skin.selected { border-color:#66dcff; box-shadow:0 0 18px #66dcff55; }
     #play { width:180px; height:54px; border:0; border-radius:16px; color:#07101d; background:#73e4ff; font-weight:900; font-size:18px; }
     #toast { position:absolute; z-index:7; left:50%; top:90px; transform:translate(-50%,-12px); padding:8px 12px; border-radius:12px; background:#07101ddd; color:#fff; opacity:0; transition:.25s; pointer-events:none; }
@@ -75,12 +76,12 @@
 
     const duck = new Image(), snagon = new Image();
     duck.src = 'assets/duck-sensei.png'; snagon.src = 'assets/snagon.png';
+    const duckFallbackEl = $('duckSkin'), snagonFallbackEl = $('snagonSkin');
     let duckReady = false, snagonReady = false;
     duck.onload = () => { duckReady=true; duckFallbackEl.classList.remove('missing'); };
     snagon.onload = () => { snagonReady=true; snagonFallbackEl.classList.remove('missing'); };
     duck.onerror = () => duckFallbackEl.classList.add('missing');
     snagon.onerror = () => snagonFallbackEl.classList.add('missing');
-    const duckFallbackEl = $('duckSkin'), snagonFallbackEl = $('snagonSkin');
 
     const biome = document.createElement('canvas');
     const bctx = biome.getContext('2d');
@@ -398,7 +399,8 @@
         collideWorld();collect();
         for(let i=snakes.length-1;i>=0;i--)if(!snakes[i].alive&&snakes[i]!==player)snakes.splice(i,1);
         if(snakes.length<18){
-          const i=snakes.length%10;const bot=new Snake(rand(220,2580),rand(220,2580),['#ff6b6b','#ffd166','#c77dff','#06d6a0'][i],['Nova','Volt','Viper','Cobra'][i],true,i%2?'snagon':'duck');
+          const colors=['#ff6b6b','#ffd166','#c77dff','#06d6a0'], names=['Nova','Volt','Viper','Cobra'];
+          const i=snakes.length;const bot=new Snake(rand(220,2580),rand(220,2580),colors[i%colors.length],names[i%names.length],true,i%2?'snagon':'duck');
           bot.angle=rand(-Math.PI,Math.PI);snakes.push(bot);
         }
         updateHud();
